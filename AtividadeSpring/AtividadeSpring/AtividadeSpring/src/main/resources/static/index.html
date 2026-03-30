@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerenciador de Pessoas</title>
+</head>
+<body>
+
+<article>
+  <h1 id="nome">XYZ</h1>
+  <p>ID: <strong id="id">123</strong></p>
+  <p>Username: <strong id="username">xpto</strong></p>
+  <p>E-mail: <strong id="email">xpto@email.com</strong></p>
+  <p>Data de nascimento: <strong id="dataNascimento">99/99/9999</strong></p>
+</article>
+
+<script>
+  const urlBase = "http://localhost:8080";
+
+  function obterUsernameURL() {
+      const caminhoURL = window.location.pathname;
+      const partes = caminhoURL.split('/');
+      return partes[partes.length - 1];
+  }
+
+  function carregarPessoa() {
+      const username = obterUsernameURL();
+
+      if (!username) {
+          document.getElementById("nome").textContent = "Nenhum username fornecido";
+          return;
+      }
+
+      fetch(urlBase + "/" + username)
+          .then(resposta => {
+              if (!resposta.ok) throw new Error("Pessoa não encontrada");
+              return resposta.json();
+          })
+          .then(pessoa => {
+              document.getElementById("nome").textContent = pessoa.nome;
+              document.getElementById("id").textContent = pessoa.id;
+              document.getElementById("username").textContent = pessoa.username;
+              document.getElementById("email").textContent = pessoa.email;
+              document.getElementById("dataNascimento").textContent = pessoa.dataNascimento;
+          })
+          .catch(erro => {
+              document.getElementById("nome").textContent = "Erro: " + erro.message;
+          });
+  }
+
+  window.addEventListener("load", carregarPessoa);
+</script>
+
+</body>
+</html>
